@@ -7,17 +7,19 @@ API. For install and the quickstart, see the [README](../README.md).
 
 The chatroom is a single HiveMind satellite. It does not take credentials on the
 command line; instead it reads the HiveMind **identity file** at
-`~/.config/hivemind/_identity.json`. Populate it once with the
+`~/.config/hivemind/hivemind-flask-chatroom/_identity.json`. When that file does
+not exist, it uses the shared `~/.config/hivemind/_identity.json`. Populate its
+own file once with the
 [`hivemind-bus-client`](https://github.com/JarbasHiveMind/hivemind-websocket-client)
 CLI using an access key from `hivemind-core add-client`:
 
 ```bash
-hivemind-client set-identity \
+hivemind-client --app hivemind-flask-chatroom set-identity \
   --key <access-key> \
   --password <password> \
   --host 127.0.0.1 --port 5678 \
   --siteid flask
-hivemind-client test-identity      # confirm it connects
+hivemind-client --app hivemind-flask-chatroom test-identity      # confirm it connects
 ```
 
 `--host` may be a bare host or a `ws://` / `wss://` URL; a bare host is treated
