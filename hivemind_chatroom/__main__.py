@@ -33,7 +33,7 @@ class MessageHandler:
         # harness to wire in a real client with explicit credentials); the
         # default path builds one from the HiveMind identity file and connects.
         if bus is None:
-            identity = NodeIdentity(app_name="hivemind-flask-chatroom")
+            identity = NodeIdentity(app_name="flask-chatroom")
             bus = HiveMessageBusClient(useragent=platform,
                                        internal_bus=FakeBus(),
                                        identity=identity)

@@ -67,7 +67,7 @@ def _provision(identity_file, server):
 
 
 def test_the_chatroom_reads_and_keeps_its_own_identity(server, config_home):
-    own = config_home / "hivemind-flask-chatroom"
+    own = config_home / "flask-chatroom"
     own.mkdir(parents=True)
     _provision(own / "_identity.json", server)
 
@@ -86,4 +86,4 @@ def test_an_installation_with_only_the_shared_file_keeps_it(server, config_home)
     server.assert_accepts_the_chatroom()
 
     assert (config_home / "unnamed-node_noise.key").exists()
-    assert not (config_home / "hivemind-flask-chatroom").exists()
+    assert not (config_home / "flask-chatroom").exists()

@@ -113,7 +113,7 @@ def chatroom_harness():
             port=int(port),
             password=CHATROOM_PASSWORD,
             useragent=platform,
-            identity=NodeIdentity(app_name="hivemind-flask-chatroom"),
+            identity=NodeIdentity(app_name="flask-chatroom"),
         )
         bus.connect(site_id="e2e-flask")
 
