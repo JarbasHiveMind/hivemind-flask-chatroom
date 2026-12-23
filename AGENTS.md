@@ -94,8 +94,8 @@ name. The counterpart that connects client-side from each browser instead is
 ## Repo-specific rules
 
 - This is a satellite app, not a client library or transport: it holds ONE set
-  of HiveMind credentials (read from `~/.config/hivemind/_identity.json` via
-  `HiveMessageBusClient(...).connect()`) and fans that single connection out to
+  of HiveMind credentials (read via `NodeIdentity(app_name="flask-chatroom")`,
+  with the shared `~/.config/hivemind/_identity.json` as the fallback) and fans that single connection out to
   many browser users, each identified only by username/site_id/lang carried in
   the OVOS `Session`. Never make the Flask app accept or store per-browser
   HiveMind credentials — that is what HiveMind-webchat is for.
@@ -104,13 +104,13 @@ name. The counterpart that connects client-side from each browser instead is
   looked up per username on every message (`MessageHandler.sessions[user]`),
   never assumed to persist implicitly across requests.
 - Bad or missing HiveMind credentials must fail fast at startup, not retry
-  silently or hang — verify with `hivemind-client test-identity` before
+  silently or hang — verify with `hivemind-client --app flask-chatroom test-identity` before
   reporting a connection issue as a chatroom bug.
 - Never hardcode secrets, hub host/port, or access keys in source, templates,
   or tests; they come from the identity file or, in `tests/e2e`, from the
   in-process hivescope harness.
 - The README quickstart (`hivemind-core add-client` → `hivemind-client
-  set-identity` → `hivemind-flask-chatroom --port 8985`) must stay runnable
+  --app flask-chatroom set-identity` → `hivemind-flask-chatroom --port 8985`) must stay runnable
   verbatim; if a change to identity handling or CLI flags breaks a step, fix
   the README in the same PR.
 - `tests/e2e/test_acl.py` and `tests/e2e/test_bridge1_conformance.py` are

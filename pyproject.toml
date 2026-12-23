@@ -17,7 +17,7 @@ dependencies = [
     # runtime imports (ovos_bus_client.message/session, ovos_utils) come in
     # transitively but are floored explicitly so the graph resolves on the
     # ovos-bus-client world.
-    "hivemind-bus-client>=1.0.16a1",
+    "hivemind-bus-client>=1.2.11a2",
     "ovos-bus-client>=2.9.1a1,<3.0.0",
     "ovos-utils>=0.13.15a1,<1.0.0",
 ]

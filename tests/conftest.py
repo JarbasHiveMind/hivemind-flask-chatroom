@@ -20,6 +20,7 @@ from typing import List
 
 import pytest
 from hivemind_bus_client.client import HiveMessageBusClient
+from hivemind_bus_client.identity import NodeIdentity
 from hivescope.topology import TopologyBuilder
 
 from hivemind_chatroom import MessageHandler, platform
@@ -112,6 +113,7 @@ def chatroom_harness():
             port=int(port),
             password=CHATROOM_PASSWORD,
             useragent=platform,
+            identity=NodeIdentity(app_name="flask-chatroom"),
         )
         bus.connect(site_id="e2e-flask")
 

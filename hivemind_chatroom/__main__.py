@@ -13,6 +13,7 @@ from ovos_utils.log import init_service_logger, LOG
 from ovos_utils.xdg_utils import xdg_state_home
 
 from hivemind_bus_client import HiveMessageBusClient
+from hivemind_bus_client.identity import NodeIdentity
 
 platform = "JarbasFlaskChatRoomV0.2"
 bot_name = "HiveMind"
@@ -32,8 +33,10 @@ class MessageHandler:
         # harness to wire in a real client with explicit credentials); the
         # default path builds one from the HiveMind identity file and connects.
         if bus is None:
+            identity = NodeIdentity(app_name="flask-chatroom")
             bus = HiveMessageBusClient(useragent=platform,
-                                       internal_bus=FakeBus())
+                                       internal_bus=FakeBus(),
+                                       identity=identity)
             bus.connect(site_id=site_id)
         cls.hivemind = bus
         cls.hivemind.on_mycroft("speak", cls.handle_speak)
