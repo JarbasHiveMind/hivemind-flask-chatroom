@@ -64,15 +64,17 @@ flags. Write the credentials from the previous step into it with the
 `hivemind-bus-client` CLI:
 
 ```bash
-hivemind-client set-identity \
+hivemind-client --app flask-chatroom set-identity \
   --key <access-key> \
   --password <password> \
   --host 127.0.0.1 --port 5678 \
   --siteid flask
 ```
 
-This populates `~/.config/hivemind/_identity.json`, which the app reads on
-startup. Verify it can reach the hub with `hivemind-client test-identity`.
+This populates `~/.config/hivemind/flask-chatroom/_identity.json`,
+which the app reads on startup. When that file does not exist, the app uses the
+shared `~/.config/hivemind/_identity.json`. Verify it can reach the server with
+`hivemind-client --app flask-chatroom test-identity`.
 
 ### 3. Start the chatroom
 
