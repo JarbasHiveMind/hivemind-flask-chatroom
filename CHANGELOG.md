@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.3a2](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/tree/1.0.3a2) (2026-12-23)
+
+[Full Changelog](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/compare/1.0.3a1...1.0.3a2)
+
+**Merged pull requests:**
+
+- test: the relay order test can fail [\#18](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/pull/18) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.3a1](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/tree/1.0.3a1) (2026-12-23)
 
 [Full Changelog](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/compare/1.0.2a1...1.0.3a1)
