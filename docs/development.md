@@ -1,100 +1,66 @@
-# Development guide
+# Development
+<!-- agent-hint
+covers: packaging, test layout, the end-to-end harness, CI workflows
+source: pyproject.toml, tests/conftest.py, .github/workflows/
+generated: no
+verify: python3 docs/check_examples.py
+see: http-api.md
+-->
 
-This page covers packaging, the test layout, and the end-to-end harness. For
-install and usage, see the [README](../README.md) and [usage.md](./usage.md).
+This page is for a person who changes the code.
+
+## Set up
+
+```bash
+uv venv
+uv pip install --python .venv/bin/python --prerelease=allow -e ".[e2e]"
+.venv/bin/pytest tests/ --ignore=tests/e2e
+.venv/bin/pytest tests/e2e/
+```
 
 ## Packaging
 
-`pyproject.toml` is the single source of truth. There is no `setup.py`,
-`requirements.txt`, or `MANIFEST.in`.
+`pyproject.toml` holds the dependencies, the console script `hivemind-flask-chatroom` and the
+package data (the page template and the logo). The version comes from
+`hivemind_chatroom/version.py`. The release workflows change that file. Do not edit it by hand.
 
-- The version is dynamic, read from `hivemind_chatroom/version.py`
-  (`[tool.setuptools.dynamic]` → `version = { attr =
-  "hivemind_chatroom.version.__version__" }`). The shared OpenVoiceOS release
-  workflows bump that file from conventional-commit prefixes; never edit it by
-  hand.
-- Runtime dependencies (`[project.dependencies]`): `flask`, `hivemind-bus-client`
-  (`>=0.9.2a1,<1.0.0`, the bus-client 2.x line), `ovos-bus-client`
-  (`>=2.0.0a3,<3.0.0`), `ovos-utils`. The pre-release floors are pinned as
-  *minimum versions* so the resolver picks the 2.x-compatible alphas **without**
-  `--pre`.
-- The `[e2e]` extra adds the test stack: `pytest`, `pytest-timeout`,
-  `hivescope`, `hivemind-core`, the agent/plugin/db packages, and `ovos-workshop`
-  — again floored as pre-release min-pins so `uv`/`pip` resolve them with no
-  `--pre`. The `[test]` extra is a back-compat alias pointing at `[e2e]` for the
-  shared CI workflows.
+The `e2e` extra holds the test dependencies. The `test` extra is a second name for it.
 
-## Test layout
+## Tests
 
-A single `tests/` directory (no parallel `test/`):
+| File | What it tests |
+| :--- | :--- |
+| `tests/test_smoke.py` | The message log, the sessions and the routes, with a mock in place of the HiveMind client |
+| `tests/e2e/test_chatroom_e2e.py` | Messages in both directions through a real hivemind-core |
+| `tests/e2e/test_identity.py` | Which identity file the app reads |
+| `tests/e2e/test_acl.py` | The admission rules of hivemind-core, without the chatroom |
+| `tests/e2e/test_bridge1_conformance.py` | The bridge and session rules of hivemind-core, without the chatroom |
 
-```
-tests/
-  conftest.py              # pytest_plugins + the e2e chatroom_harness fixture
-  test_smoke.py            # unit smoke tests — no network, bus is stubbed
-  e2e/
-    test_chatroom_e2e.py   # real hub + real chatroom round trip
-    test_acl.py            # ACL policy-admission conformance (shared)
-    test_bridge1_conformance.py  # OVOS-BRIDGE-1 / SESSION conformance (shared)
-```
-
-Run them with:
-
-```bash
-pip install -e ".[e2e]"
-pytest tests/                # everything
-pytest tests/test_smoke.py   # unit only
-pytest tests/e2e/            # e2e only
-```
-
-There is no `importorskip` / `skipif` to dodge a missing dependency — the
-`[e2e]` extra installs the full HiveMind 2.x stack, so every test runs for real.
-(The single `skip` in the bridge conformance suite is an optional spec *MAY* the
-bridge does not implement; the `xfail`s mark intentional defence-in-depth
-behaviour, not pending merges.)
-
-## How the e2e harness works
-
-`tests/conftest.py` boots a **real** `hivemind-core` master in-process over
-hivescope's loopback WebSocket transport, pre-registers one satellite key, and
-connects a **real** `HiveMessageBusClient` to it. That live bus is injected into
-the production `MessageHandler` via `MessageHandler.connect(bus=...)`, which binds
-the real `speak` / `ovos.common_play.play` / `mycroft.audio.service.play`
-handlers.
-
-The Flask **browser surface** is the only thing mocked, and it is mocked by
-calling the same functions the routes call rather than going over HTTP:
-
-| Browser action | Flask route | What the test calls instead |
-|----------------|-------------|-----------------------------|
-| submit a chat line | `POST /send_message` | `harness.send(text)` → `MessageHandler.say(...)` |
-| poll for replies | `GET /messages` | `harness.messages` → `MessageHandler.messages` |
-
-So a test message flows:
-
-```
-harness.send()  →  MessageHandler.say()  →  real HiveMessageBusClient
-   →  real localhost WebSocket  →  real hivemind-core master (agent bus)
-```
-
-and a reply flows back the same way:
-
-```
-master.emit_on_bus(speak, destination=peer)  →  real WebSocket
-   →  chatroom's real HiveMessageBusClient  →  MessageHandler.handle_speak()
-   →  MessageHandler.messages  (what GET /messages would return)
-```
-
-`test_full_round_trip` exercises both legs in one flow. The unit smoke tests in
-`test_smoke.py` cover the Flask routes themselves through Flask's `test_client`
-with the bus stubbed, so no socket is opened there.
+The end-to-end tests start hivemind-core in the test process with
+[hivescope](https://github.com/JarbasHiveMind/hivescope), on a loopback WebSocket.
+`tests/conftest.py` connects a real `HiveMessageBusClient` and gives it to
+`MessageHandler.connect(bus=...)`. The tests call `MessageHandler.say` in place of
+`POST /send_message`, and read `MessageHandler.messages` in place of `GET /messages`.
 
 ## CI
 
-All CI is wired to the shared
-[OpenVoiceOS/gh-automations](https://github.com/OpenVoiceOS/gh-automations)
-reusable workflows at `@dev` — never hand-rolled: `build_tests` (build +
-clean-install + unit smoke across Python 3.10–3.13), `e2e_tests` (the
-`tests/e2e/` suite on 3.11), `coverage`, `lint` (ruff), `license_tests`,
-`pip_audit`, `release-preview`, and `repo-health`, alongside the
-`conventional-label`, `publish_stable`, and `release_workflow` release jobs.
+Most workflows call the shared
+[gh-automations](https://github.com/OpenVoiceOS/gh-automations) workflows.
+
+| Workflow file | What it does |
+| :--- | :--- |
+| `build_tests.yml` | Builds, installs and runs the tests outside `tests/e2e` |
+| `e2e_tests.yml` | Runs `tests/e2e/` |
+| `coverage.yml` | Measures the coverage of all tests |
+| `lint.yml` | Runs `ruff check` |
+| `license_tests.yml` | Examines the licenses of the dependencies |
+| `pip_audit.yml` | Examines the dependencies for known vulnerabilities |
+| `repo-health.yml` | Looks for the necessary repository files |
+| `release-preview.yml` | Shows the next version on a pull request |
+| `conventional-label.yml` | Labels a pull request from its title |
+| `release_workflow.yml` | Publishes a prerelease after a merge to `dev` |
+| `publish_stable.yml` | Publishes a stable release from `master` |
+
+---
+
+[← Prev](http-api.md) · [Home](index.md)

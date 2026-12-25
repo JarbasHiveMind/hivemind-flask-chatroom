@@ -1,148 +1,95 @@
 # HiveMind Flask Chatroom
+<!-- agent-hint
+covers: what the chatroom is, how to install it, one quickstart, links to the documentation
+source: hivemind_chatroom/__main__.py, hivemind_chatroom/templates/room.html, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-![logo](./flask.png)
+![HiveMind Flask template logo](./flask.png)
 
-A multi-user Flask chatroom that connects to a [HiveMind](https://github.com/JarbasHiveMind/HiveMind-core)
-hub as a single satellite and fans it out to many browser users. Each visitor
-chats under their own username and language; messages are routed to your
-OpenVoiceOS assistant through the hub and spoken replies are streamed back into
-the room.
-
-![chatroom](./chatroom.png)
-
-## Where it sits
-
-HiveMind is a mesh: satellites connect to a central
-[hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) hub over an
-authenticated, encrypted protocol. This app is **one** satellite — it holds a
-single set of HiveMind credentials and authenticates server-side using the
-Python [hivemind-bus-client](https://github.com/JarbasHiveMind/hivemind-websocket-client).
-Browser users never see or supply credentials; they just pick a name and talk.
-
-```
-many browsers ──HTTP──► Flask app (1 HiveMind credential) ──encrypted──► hivemind-core ──► OVOS / agent
-```
-
-This is the counterpart to [HiveMind-webchat](https://github.com/JarbasHiveMind/HiveMind-webchat),
-which connects **client-side** from each browser instead. Use this when you want
-a shared room where the credential lives on the server.
+This web app is a shared text chatroom for [HiveMind](https://github.com/JarbasHiveMind).
+It connects to [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) as one client.
+Each person who opens the web page can send messages to the assistant behind hivemind-core.
+The visitors need no HiveMind credentials.
 
 ## Install
 
 ```bash
-pip install hivemind-flask-chatroom
+uv venv
+source .venv/bin/activate
+uv pip install --prerelease=allow hivemind-flask-chatroom
 ```
 
-Or from a checkout:
-
-```bash
-pip install .
-```
-
-Runtime dependencies: `flask`, `hivemind-bus-client` (the bus-client 2.x line),
-`ovos-bus-client`, `ovos-utils`. Packaging is driven entirely by
-[`pyproject.toml`](./pyproject.toml) — there is no `setup.py` or
-`requirements.txt`; the version is read from `hivemind_chatroom/version.py` by the
-shared OpenVoiceOS release workflows.
+The flag is necessary because the features on these pages are in prereleases.
 
 ## Quickstart
 
-### 1. Run a hub and add this client
+You need hivemind-core with an assistant behind it. By default, hivemind-core uses
+OpenVoiceOS on the same computer.
 
-On the machine hosting the assistant, install and run
-[hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core):
+1. On the server, install and start hivemind-core.
 
-```bash
-hivemind-core add-client      # prints an access key + password
-hivemind-core listen --port 5678
-```
+    ```bash
+    uv venv
+    source .venv/bin/activate
+    uv pip install --prerelease=allow hivemind-core
+    hivemind-core listen
+    ```
 
-### 2. Provision the chatroom's identity
+2. In a second terminal on the server, create a client for the chatroom.
 
-The chatroom authenticates from the HiveMind **identity file** rather than CLI
-flags. Write the credentials from the previous step into it with the
-`hivemind-bus-client` CLI:
+    ```bash
+    source .venv/bin/activate
+    hivemind-core add-client --name flask-chatroom --allow recognizer_loop:utterance
+    ```
 
-```bash
-hivemind-client --app flask-chatroom set-identity \
-  --key <access-key> \
-  --password <password> \
-  --host 127.0.0.1 --port 5678 \
-  --siteid flask
-```
+    The command prints an access key and a password. Keep `--allow`, because hivemind-core
+    refuses each message type that you do not grant.
 
-This populates `~/.config/hivemind/flask-chatroom/_identity.json`,
-which the app reads on startup. When that file does not exist, the app uses the
-shared `~/.config/hivemind/_identity.json`. Verify it can reach the server with
-`hivemind-client --app flask-chatroom test-identity`.
+3. On the chatroom computer, store the identity and test it.
 
-### 3. Start the chatroom
+    ```bash
+    hivemind-client --app flask-chatroom set-identity \
+      --key <access-key> --password <password> --host <server-address>
+    hivemind-client --app flask-chatroom test-identity
+    ```
 
-```bash
-hivemind-flask-chatroom --port 8985
-```
+    A successful test prints `== Identity successfully connected to HiveMind!`.
 
-Open `http://localhost:8985`. You are redirected to a room as `anon_user`; to
-join under a specific name, language, or site, visit
-`/chatroom/<username>/<site_id>/<lang>` directly (for example
-`/chatroom/alice/livingroom/en`). Type a message and the assistant's reply
-appears prefixed with your username.
+4. Start the chatroom.
 
-## Command-line options
+    ```bash
+    hivemind-flask-chatroom
+    ```
 
-```
-usage: hivemind-flask-chatroom [-h] [--port PORT] [--host HOST]
-                               [--log-level LOG_LEVEL] [--log-path LOG_PATH]
+5. Open `http://localhost:8985`. Type your name in **Username** and your question in the
+   message field. Select **Send**.
 
-options:
-  -h, --help            show this help message and exit
-  --port PORT           Chatroom port (default 8985)
-  --host HOST           Bind address (default 0.0.0.0)
-  --log-level LOG_LEVEL DEBUG / INFO / ERROR (default DEBUG)
-  --log-path LOG_PATH   Log directory; default <xdg_state>/hivemind,
-                        or "stdout" to log to the console
-```
+The **Username**, **Language Code** and **Site ID** fields are empty after each message. An
+empty field sends `anon_user`, `en` or `flask`.
 
-## How it works
+> [!WARNING]
+> The app has no login. By default, it listens on all network interfaces. Each person who can
+> open the port can read the room and send messages. To keep the app on one computer, start it
+> with `--host 127.0.0.1`.
 
-- On startup `MessageHandler.connect()` opens one `HiveMessageBusClient`
-  (useragent `JarbasFlaskChatRoomV0.2`, `site_id="flask"`) to the hub and
-  subscribes to `speak`, `ovos.common_play.play`, and the legacy audio-play
-  message.
-- Each browser user maps to an OVOS `Session` keyed by username, so per-user
-  `lang` and `site_id` preferences persist across turns. Outgoing utterances
-  carry that session so skills can tell users apart.
-- Routes: `GET /` redirects into a room; `GET /chatroom/<username>/<site_id>/<lang>`
-  renders the room; `POST /send_message` submits an utterance; `GET /messages`
-  returns the running message log as JSON (the page polls it).
+## Documentation
 
-The HiveMind link is end-to-end encrypted between the Flask process and the hub;
-the browser-to-Flask hop is plain HTTP, so front it with a TLS reverse proxy
-(nginx, Caddy) for any non-local deployment.
+| Page | What you get there |
+| :--- | :--- |
+| [Configuration](docs/configuration.md) | The identity file, the command-line options, the logs and the connection faults |
+| [Use the chatroom](docs/usage.md) | The page address, the fields, the sessions and what the room shows |
+| [HTTP and Python reference](docs/http-api.md) | The routes, the message log and the use from Python |
+| [Development](docs/development.md) | The tests and the CI workflows |
+| [HiveMind community docs: Choosing a Satellite](https://jarbashivemind.github.io/HiveMind-community-docs/satellites/) | How the chatroom compares with the HiveMind satellites |
 
-## Running the tests
+## Related project
 
-```bash
-pip install -e ".[e2e]"   # unit + e2e deps (resolves the bus-client 2.x stack)
-pytest tests/             # everything
-pytest tests/test_smoke.py   # unit smoke tests only (no network)
-pytest tests/e2e/            # real-hub end-to-end suite
-```
-
-The end-to-end suite boots a real `hivemind-core` master in-process via the
-[hivescope](https://github.com/JarbasHiveMind/hivescope) harness and connects the
-real chatroom over a real `HiveMessageBusClient`; only the Flask browser surface
-is mocked. See [docs/development.md](./docs/development.md).
-
-## See also
-
-- [docs/usage.md](./docs/usage.md) — identity provisioning, multi-user routing,
-  and the message API in more detail.
-- [docs/development.md](./docs/development.md) — packaging, the test layout, and
-  how the e2e harness wires a real hub to the real chatroom.
-- [HiveMind-webchat](https://github.com/JarbasHiveMind/HiveMind-webchat) — the
-  browser-side single-user equivalent.
+With [HiveMind-webchat](https://github.com/JarbasHiveMind/HiveMind-webchat), the browser of
+each visitor connects to hivemind-core with credentials that the visitor enters.
 
 ## License
 
-Apache 2.0 — see [LICENSE](./LICENSE).
+Apache 2.0. See [LICENSE](./LICENSE).

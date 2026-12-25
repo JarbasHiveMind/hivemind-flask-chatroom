@@ -1,84 +1,66 @@
-# Usage guide
+# Use the chatroom
+<!-- agent-hint
+covers: room address, form fields and their defaults, per-user sessions, what the room shows, limits
+source: hivemind_chatroom/__main__.py, hivemind_chatroom/templates/room.html
+generated: no
+verify: python3 docs/check_examples.py
+see: http-api.md
+-->
 
-This page covers identity provisioning, multi-user routing, and the HTTP message
-API. For install and the quickstart, see the [README](../README.md).
+This page tells you what the web page does and what its fields mean.
 
-## Identity provisioning
+## Open the page
 
-The chatroom is a single HiveMind satellite. It does not take credentials on the
-command line; instead it reads the HiveMind **identity file** at
-`~/.config/hivemind/flask-chatroom/_identity.json`. When that file does
-not exist, it uses the shared `~/.config/hivemind/_identity.json`. Populate its
-own file once with the
-[`hivemind-bus-client`](https://github.com/JarbasHiveMind/hivemind-websocket-client)
-CLI using an access key from `hivemind-core add-client`:
+`http://localhost:8985/` sends you to `/chatroom/anon_user/flask/en`. The general form of the
+address is `/chatroom/<username>/<site_id>/<lang>`, for example
+`/chatroom/alice/livingroom/en`.
 
-```bash
-hivemind-client --app flask-chatroom set-identity \
-  --key <access-key> \
-  --password <password> \
-  --host 127.0.0.1 --port 5678 \
-  --siteid flask
-hivemind-client --app flask-chatroom test-identity      # confirm it connects
-```
+The values in the address show as grey hints in the fields. The fields are empty. A message
+carries the text that you type in the fields, and not the hints. The page loads again after
+each message, so type your values for each message.
 
-`--host` may be a bare host or a `ws://` / `wss://` URL; a bare host is treated
-as `ws://`. The `--siteid` becomes the default `site_id` for the satellite.
+## Fields
 
-## Multi-user model
+| Field | Label on the page | Value for an empty field |
+| :--- | :--- | :--- |
+| `username` | Username | `anon_user` |
+| `lang` | Language Code | `en` |
+| `site_id` | Site ID | `flask` |
 
-A single `HiveMessageBusClient` carries traffic for every browser user. The app
-keeps one OVOS `Session` per username so skills can tell users apart and
-per-user preferences persist across turns:
+The language code goes to the assistant with the message. The assistant decides which
+languages it can answer. The text of the web page is in English.
 
-- `username` — identifies the speaker; the assistant's reply is shown as
-  `@<username> - <utterance>`.
-- `lang` — the language tag sent with each utterance (default `en`).
-- `site_id` — the location identifier placed in `message.context` (default
-  `flask`).
+## Users and sessions
 
-These come from the room URL, so different users (or rooms) are just different
-paths:
+All visitors are in one room, and each visitor reads all messages. The app keeps one
+OpenVoiceOS session for each user name. Two visitors who type the same name share one
+session.
 
-```
-/chatroom/alice/livingroom/en
-/chatroom/bob/kitchen/pt-pt
-```
+The session holds the language and the site id of the last message of that user. The session
+state that a reply carries goes back with the next message of the same user.
 
-`GET /` redirects to `/chatroom/anon_user/flask/en`.
+## What the room shows
 
-## HTTP routes
+Your line shows with your name. Each line from the assistant shows with the name `HiveMind`.
+The app shows these messages from hivemind-core:
 
-| Method | Route | Purpose |
-|--------|-------|---------|
-| `GET`  | `/` | Redirect into the default room |
-| `GET`  | `/chatroom/<username>/<site_id>/<lang>` | Render the chat room |
-| `POST` | `/send_message` | Submit an utterance (form fields: `username`, `lang`, `site_id`, `message`) |
-| `GET`  | `/messages` | Return the running message log as JSON; the page polls this |
+| Message | The room shows |
+| :--- | :--- |
+| `speak` | `@<username> - <utterance>` |
+| `ovos.common_play.play` | `<artist> - <title>`, then the address of the track |
+| `mycroft.audio.service.play` | The list of tracks as text |
 
-A `/messages` entry looks like:
+The page reads the message log each second. A line that is only a web address with a domain
+name shows as a link. If that address starts with `http://` or `https://` and ends in `png`,
+`jpg`, `jpeg`, `gif` or `bmp`, the line shows as a small image.
 
-```json
-{ "incoming": true, "username": "HiveMind", "message": "@alice - the weather is sunny" }
-```
+## Limits
 
-`incoming: true` marks a message from the assistant; `false` marks a user line.
+- The app has no login.
+- The app is text only. It has no microphone and plays no audio.
+- A `speak` message whose context has no `user` does not show in the room.
+- The app keeps the messages in memory. A restart of the app clears the room.
 
-## What the assistant sends back
+---
 
-The satellite subscribes to three OVOS bus messages from the hub and appends
-them to the room log:
-
-- `speak` — spoken responses, shown as `@<user> - <utterance>`.
-- `ovos.common_play.play` — OCP media playback; the artist/title and URI are
-  printed as text (in-browser playback is left as an extension point).
-- `mycroft.audio.service.play` — legacy audio playback; track list printed as
-  text.
-
-## Deployment
-
-The browser-to-Flask hop is plain HTTP. For anything beyond local use, run the
-app behind a TLS reverse proxy (nginx, Caddy). The Flask-to-hub hop is always
-encrypted end to end by HiveMind, independent of the proxy. Logs default to
-`<xdg_state>/hivemind/flask-chat.log`; pass `--log-path stdout` to log to the
-console instead.
+[← Prev](configuration.md) · [Home](index.md) · [Next →](http-api.md)
