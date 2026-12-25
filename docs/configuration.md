@@ -99,15 +99,19 @@ connection, the client connects again by itself.
 | `NodeIdentity not set, please pass key and password or call 'hivemind-client set-identity'` | Run `set-identity` with `--app flask-chatroom`, a key and a password |
 | `host not set, please pass host and port or call 'hivemind-client set-identity'` | Run `set-identity` with `--app flask-chatroom` and `--host` |
 | The web page does not open | Make sure that hivemind-core runs. Then run `test-identity` |
-| `HiveMind refused this identity` | Examine the access key and the password. If a different program used the access key first, create another client |
+| `HiveMind refused this identity: invalid api key` | Examine the access key. Make sure that `hivemind-core list-clients` on the server shows the client |
+| `protocol v3 Noise handshake FAILED (wrong password or tampered negotiation)` | Run `set-identity` with `--app flask-chatroom` and the correct `--password` |
+| `client Noise static key contradicts the pinned key` | A different program or computer used the access key first, or the chatroom lost its key. Create another client, or reset the key as described below. Then start the app again |
+| `too many failed handshakes` | hivemind-core refused the access key after repeated failures. Correct the cause of the first failure. Wait one minute, then start the app again |
 | The room shows your line and no reply | Add the grant for `recognizer_loop:utterance`, and make sure that the assistant runs |
 
 hivemind-core binds an access key to the encryption key of the first client that uses it.
 If the chatroom loses that key, for example on a different computer, hivemind-core refuses
 the access key. Then run `hivemind-core reset-noise-pin <node-id>` on the server.
 
-If you install hivemind-core again, its key changes and the chatroom refuses the server. Run
-this command on the chatroom computer, then start the app again:
+The chatroom also keeps the key of the server. hivemind-core can lose its key, for example
+after a move to a different computer without its configuration folder. The chatroom then
+refuses the server. Run this command on the chatroom computer, then start the app again:
 
 ```bash
 hivemind-client --app flask-chatroom forget-server

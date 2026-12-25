@@ -50,9 +50,15 @@ The app shows these messages from hivemind-core:
 | `ovos.common_play.play` | `<artist> - <title>`, then the address of the track |
 | `mycroft.audio.service.play` | The list of tracks as text |
 
-The page reads the message log each second. A line that is only a web address with a domain
-name shows as a link. If that address starts with `http://` or `https://` and ends in `png`,
-`jpg`, `jpeg`, `gif` or `bmp`, the line shows as a small image.
+The page reads the message log each second. A line that starts with a web address that has a
+domain name shows as a link. The full line becomes the link. If such a line starts with
+`http://` or `https://` and ends in `png`, `jpg`, `jpeg`, `gif` or `bmp`, it shows as a small
+image.
+
+Some `youtube.com` addresses show in an embedded frame and not as a link. These addresses
+have two or more parts in the path, for example the player address
+`https://www.youtube.com/embed/<id>`. A `https://www.youtube.com/watch?v=<id>` address
+stays a link.
 
 ## Limits
 

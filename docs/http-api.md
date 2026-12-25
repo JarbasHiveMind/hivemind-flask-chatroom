@@ -58,7 +58,7 @@ For each line, the app sends a `recognizer_loop:utterance` message:
     "platform": "JarbasFlaskChatRoomV0.2",
     "destination": "skills",
     "user": "alice",
-    "session": {"session_id": "alice", "lang": "en", "site_id": "flask"}
+    "session": {"session_id": "alice", "lang": "en", "site_id": "livingroom"}
   }
 }
 ```

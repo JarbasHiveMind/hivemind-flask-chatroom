@@ -83,7 +83,7 @@ empty field sends `anon_user`, `en` or `flask`.
 | [Use the chatroom](docs/usage.md) | The page address, the fields, the sessions and what the room shows |
 | [HTTP and Python reference](docs/http-api.md) | The routes, the message log and the use from Python |
 | [Development](docs/development.md) | The tests and the CI workflows |
-| [HiveMind community docs: Choosing a Satellite](https://jarbashivemind.github.io/HiveMind-community-docs/satellites/) | How the chatroom compares with the HiveMind satellites |
+| [HiveMind community docs: Choosing a Satellite](https://jarbashivemind.github.io/HiveMind-community-docs/satellites/) | The HiveMind satellites, for one device each, and how to choose one |
 
 ## Related project
 

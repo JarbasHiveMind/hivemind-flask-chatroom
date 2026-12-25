@@ -37,10 +37,13 @@ The `e2e` extra holds the test dependencies. The `test` extra is a second name f
 | `tests/e2e/test_bridge1_conformance.py` | The bridge and session rules of hivemind-core, without the chatroom |
 
 The end-to-end tests start hivemind-core in the test process with
-[hivescope](https://github.com/JarbasHiveMind/hivescope), on a loopback WebSocket.
-`tests/conftest.py` connects a real `HiveMessageBusClient` and gives it to
-`MessageHandler.connect(bus=...)`. The tests call `MessageHandler.say` in place of
-`POST /send_message`, and read `MessageHandler.messages` in place of `GET /messages`.
+[hivescope](https://github.com/JarbasHiveMind/hivescope). `test_chatroom_e2e.py` and
+`test_identity.py` connect to it on a loopback WebSocket. `test_acl.py` and
+`test_bridge1_conformance.py` connect in the process, without a socket.
+
+For `test_chatroom_e2e.py`, `tests/conftest.py` connects a real `HiveMessageBusClient` and
+gives it to `MessageHandler.connect(bus=...)`. These tests call `MessageHandler.say` in place
+of `POST /send_message`, and read `MessageHandler.messages` in place of `GET /messages`.
 
 ## CI
 
@@ -58,7 +61,7 @@ Most workflows call the shared
 | `repo-health.yml` | Looks for the necessary repository files |
 | `release-preview.yml` | Shows the next version on a pull request |
 | `conventional-label.yml` | Labels a pull request from its title |
-| `release_workflow.yml` | Publishes a prerelease after a merge to `dev` |
+| `release_workflow.yml` | Publishes a prerelease after a merge to `dev` that changes more than documentation |
 | `publish_stable.yml` | Publishes a stable release from `master` |
 
 ---
