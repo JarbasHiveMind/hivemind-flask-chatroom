@@ -52,8 +52,8 @@ The app shows these messages from hivemind-core:
 
 The page reads the message log each second. A line that starts with a web address that has a
 domain name shows as a link. The full line becomes the link. If such a line starts with
-`http://` or `https://` and ends in `png`, `jpg`, `jpeg`, `gif` or `bmp`, it shows as a small
-image.
+`http://` or `https://` and ends in `.png`, `.jpg`, `.jpeg`, `.gif` or `.bmp`, it shows as a
+small image.
 
 Some `youtube.com` addresses show in an embedded frame and not as a link. These addresses
 have two or more parts in the path, for example the player address

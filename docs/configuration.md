@@ -100,7 +100,7 @@ connection, the client connects again by itself.
 | `host not set, please pass host and port or call 'hivemind-client set-identity'` | Run `set-identity` with `--app flask-chatroom` and `--host` |
 | The web page does not open | Make sure that hivemind-core runs. Then run `test-identity` |
 | `HiveMind refused this identity: invalid api key` | Examine the access key. Make sure that `hivemind-core list-clients` on the server shows the client |
-| `protocol v3 Noise handshake FAILED (wrong password or tampered negotiation)` | Run `set-identity` with `--app flask-chatroom` and the correct `--password` |
+| `protocol v3 Noise handshake FAILED (wrong password or tampered negotiation)` | Run `set-identity` with `--app flask-chatroom` and the correct `--password`. Then start the app again |
 | `client Noise static key contradicts the pinned key` | A different program or computer used the access key first, or the chatroom lost its key. Create another client, or reset the key as described below. Then start the app again |
 | `too many failed handshakes` | hivemind-core refused the access key after repeated failures. Correct the cause of the first failure. Wait one minute, then start the app again |
 | The room shows your line and no reply | Add the grant for `recognizer_loop:utterance`, and make sure that the assistant runs |
