@@ -30,7 +30,7 @@ The `e2e` extra holds the test dependencies. The `test` extra is a second name f
 
 | File | What it tests |
 | :--- | :--- |
-| `tests/test_smoke.py` | The message log, the sessions and the routes, with a mock in place of the HiveMind client |
+| `tests/test_smoke.py` | The message log, the sessions, the routes and the source of the page script, with a mock in place of the HiveMind client |
 | `tests/e2e/test_chatroom_e2e.py` | Messages in both directions through a real hivemind-core |
 | `tests/e2e/test_identity.py` | Which identity file the app reads |
 | `tests/e2e/test_acl.py` | The admission rules of hivemind-core, without the chatroom |

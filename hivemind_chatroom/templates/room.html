@@ -132,15 +132,31 @@
     }
 
     function embedURL(url) {
-        const videoPattern = /(?:https?:\/\/)?(?:www\.)?(youtube\.com\/(?:[^\/\n\s]+\/.*|(?:v|e(?:mbed)?)\/[^\/\n\s]+))/i;
+        const videoPattern = /^(?:https?:\/\/)?(?:[\w-]+\.)*(youtube\.com\/(?:[^\/\n\s]+\/.*|(?:v|e(?:mbed)?)\/[^\/\n\s]+))/i;
         const imgPattern = /^(https?:\/\/.*\.(?:png|jpg|jpeg|gif|bmp))$/i;
 
         if (videoPattern.test(url)) {
-            return `<iframe width="560" height="315" src="${url}" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            const frame = document.createElement("iframe");
+            frame.width = "560";
+            frame.height = "315";
+            frame.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
+            frame.allowFullscreen = true;
+            frame.setAttribute("frameborder", "0");
+            frame.src = url;
+            return frame;
         } else if (imgPattern.test(url)) {
-            return `<img src="${url}" alt="Embedded Image" style="width: 100px; height: 100px;"/>`;
+            const image = document.createElement("img");
+            image.src = url;
+            image.alt = "Embedded Image";
+            image.style.width = "100px";
+            image.style.height = "100px";
+            return image;
         }
-        return `<a href="${url}" target="_blank">${url}</a>`;
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.textContent = url;
+        return link;
     }
 
     function getMessages() {
@@ -151,15 +167,23 @@
                     return;
                 }
                 window.mycroft_hivemind_chatroom_message = this.responseText;
-                let messages = "<ul>";
+                const messages = document.createElement("ul");
                 for (const message of JSON.parse(this.responseText)) {
                     let emoji = message.username === 'HiveMind' ? '🤖' : '👤';
-                    let messageContent = isURL(message.message) ? embedURL(message.message) : message.message;
-                    messages += `<li>${emoji} <strong>${message.username}:</strong> ${messageContent}</li>`;
+                    const username = document.createElement("strong");
+                    username.textContent = `${message.username}:`;
+                    const content = document.createElement("span");
+                    if (isURL(message.message)) {
+                        content.append(embedURL(message.message));
+                    } else {
+                        content.textContent = message.message;
+                    }
+                    const item = document.createElement("li");
+                    item.append(`${emoji} `, username, " ", content);
+                    messages.append(item);
                 }
-                messages += "</ul>";
                 const messageElement = document.getElementById("chat-box");
-                messageElement.innerHTML = messages;
+                messageElement.replaceChildren(messages);
                 messageElement.scrollTop = messageElement.scrollHeight;
             }
         };
