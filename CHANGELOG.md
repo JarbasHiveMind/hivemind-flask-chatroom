@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.4a1](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/tree/1.0.4a1) (2026-12-26)
+
+[Full Changelog](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/compare/1.0.3a3...1.0.4a1)
+
+**Merged pull requests:**
+
+- fix: show chat messages and user names as text, not HTML [\#24](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/pull/24) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.3a3](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/tree/1.0.3a3) (2026-12-25)
 
 [Full Changelog](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/compare/1.0.3a2...1.0.3a3)
@@ -83,6 +91,34 @@
 ## [V0.1.0](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/tree/V0.1.0) (2025-03-04)
 
 [Full Changelog](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/compare/0.1.0...V0.1.0)
+
+## [0.1.0](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/tree/0.1.0) (2025-03-04)
+
+[Full Changelog](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/compare/0.1.0a1...0.1.0)
+
+## [0.1.0a1](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/tree/0.1.0a1) (2025-02-16)
+
+[Full Changelog](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/compare/V0.0.2...0.1.0a1)
+
+**Merged pull requests:**
+
+- feat:log to path [\#1](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/pull/1) ([JarbasAl](https://github.com/JarbasAl))
+
+## [V0.0.2](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/tree/V0.0.2) (2025-02-16)
+
+[Full Changelog](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/compare/0.0.2...V0.0.2)
+
+## [0.0.2](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/tree/0.0.2) (2025-02-16)
+
+[Full Changelog](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/compare/V0.0.1...0.0.2)
+
+## [V0.0.1](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/tree/V0.0.1) (2025-02-14)
+
+[Full Changelog](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/compare/0.0.1...V0.0.1)
+
+## [0.0.1](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/tree/0.0.1) (2025-02-14)
+
+[Full Changelog](https://github.com/JarbasHiveMind/hivemind-flask-chatroom/compare/4aabfde6c44f974222bceaf8bda845bdcde77e50...0.0.1)
 
 
 
