@@ -5,6 +5,7 @@ These run with no network and no real HiveMind connection: the
 bookkeeping, OVOS ``Session`` handling, and the Flask HTTP routes can be exercised
 in isolation. The real-bus / real-hub path is covered by ``tests/e2e``.
 """
+import re
 from unittest.mock import MagicMock
 
 import pytest
@@ -155,3 +156,49 @@ def test_send_message_defaults_blank_fields(client):
     assert resp.status_code == 302
     loc = resp.headers["Location"]
     assert "/chatroom/anon_user/flask/en" in loc
+
+
+# ---------------------------------------------------------------------------
+# Chat page: text from a visitor or from the assistant stays text. These tests
+# read the source of the served page. No browser runs the script.
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def page_script(client):
+    page = client.get("/chatroom/alice/livingroom/en").get_data(as_text=True)
+    scripts = re.findall(r"<script>(.*?)</script>", page, re.DOTALL)
+    assert len(scripts) == 1
+    return scripts[0]
+
+
+@pytest.mark.parametrize("html_parser", [
+    "innerHTML", "outerHTML", "insertAdjacentHTML", "setHTMLUnsafe",
+    "document.write", "createContextualFragment", "DOMParser", "srcdoc",
+])
+def test_page_script_does_not_parse_html(page_script, html_parser):
+    assert html_parser not in page_script
+
+
+def test_page_script_builds_no_markup_from_strings(page_script):
+    assert re.findall(r"</?[a-z]+[^\n]*", page_script) == []
+
+
+@pytest.mark.parametrize("url,framed", [
+    ("https://www.youtube.com/embed/abc", True),
+    ("https://m.youtube.com/embed/abc", True),
+    ("youtube.com/embed/abc", True),
+    ("https://www.youtube.com/watch?v=abc", False),
+    ("https://example.com/?youtube.com/embed/abc", False),
+    ("https://notyoutube.com/embed/abc", False),
+])
+def test_page_script_frames_only_youtube(page_script, url, framed):
+    pattern = re.search(r"videoPattern = /(.+)/i;", page_script).group(1)
+    assert bool(re.search(pattern, url, re.IGNORECASE)) is framed
+
+
+def test_chatroom_escapes_address_values(client):
+    resp = client.get("/chatroom/%22%3E%3Cb%3E1/%22%3E%3Cb%3E2/%22%3E%3Cb%3E3")
+    page = resp.get_data(as_text=True)
+    assert "<b>" not in page
+    for n in "123":
+        assert f'placeholder="&#34;&gt;&lt;b&gt;{n}"' in page

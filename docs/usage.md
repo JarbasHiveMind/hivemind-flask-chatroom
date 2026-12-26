@@ -50,6 +50,8 @@ The app shows these messages from hivemind-core:
 | `ovos.common_play.play` | `<artist> - <title>`, then the address of the track |
 | `mycroft.audio.service.play` | The list of tracks as text |
 
+The page shows user names and messages as plain text, so HTML tags in them have no effect.
+
 The page reads the message log each second. A line that starts with a web address that has a
 domain name shows as a link. The full line becomes the link. If such a line starts with
 `http://` or `https://` and ends in `.png`, `.jpg`, `.jpeg`, `.gif` or `.bmp`, it shows as a
